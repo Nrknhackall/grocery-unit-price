@@ -2,6 +2,8 @@
 
 Compare product package prices per gram, milliliter, or item. Mass units (`g`, `kg`), volume units (`ml`, `l`), and counts (`ea`, `pcs`) can be compared within their own dimension. No network access is used; taxes, shipping, and currency conversion are not included.
 
+Input JSON must be an object whose `products` field is a list of product objects. Invalid product collections or entries return a JSON error with exit code 2.
+
 Input JSON:
 
 ```json
