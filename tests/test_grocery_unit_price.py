@@ -1,7 +1,27 @@
 import unittest
-from grocery_unit_price import compare
+import json
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+from grocery_unit_price import compare, main
 
 class PriceTests(unittest.TestCase):
+    def test_products_must_be_a_list_of_objects(self):
+        with self.assertRaisesRegex(ValueError,"products must be a list"):
+            compare("not-a-list")
+        with self.assertRaisesRegex(ValueError,"product 1 must be an object"):
+            compare([None])
+
+    def test_cli_reports_invalid_product_shape_without_traceback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"invalid.json"
+            path.write_text('{"products":"not-a-list"}',encoding="utf-8")
+            with patch("sys.stdout") as output:
+                self.assertEqual(main([str(path)]),2)
+            report=json.loads("".join(call.args[0] for call in output.write.call_args_list))
+            self.assertFalse(report["ok"])
+            self.assertEqual(report["error"],"products must be a list")
+
     def test_mass_units_normalized(self):
         rows=compare([{"name":"A","price":"4","quantity":500,"unit":"g"},{"name":"B","price":"7","quantity":1,"unit":"kg"}])
         self.assertEqual(rows[0]["name"],"B"); self.assertEqual(rows[0]["unit_price"],"0.0070")
