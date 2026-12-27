@@ -39,6 +39,18 @@ class PriceTests(unittest.TestCase):
         with self.assertRaises(ValueError): compare([{"name":"x","price":0,"quantity":1,"unit":"kg"}])
     def test_zero_quantity_rejected(self):
         with self.assertRaises(ValueError): compare([{"name":"x","price":1,"quantity":0,"unit":"kg"}])
+    def test_extreme_exponent_is_rejected_before_expanding_output(self):
+        with self.assertRaisesRegex(ValueError,"supported magnitude or precision"):
+            compare([{"name":"x","price":1,"quantity":"1e999999","unit":"g"}])
+    def test_extreme_ratio_returns_cli_error_without_traceback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"extreme.json"
+            path.write_text('{"products":[{"name":"x","price":"1e1000","quantity":"1e-1000","unit":"g"}]}',encoding="utf-8")
+            with patch("sys.stdout") as output:
+                self.assertEqual(main([str(path)]),2)
+            report=json.loads("".join(call.args[0] for call in output.write.call_args_list))
+            self.assertFalse(report["ok"])
+            self.assertIn("supported precision",report["error"])
     def test_empty_name_rejected(self):
         with self.assertRaises(ValueError): compare([{"name":" ","price":1,"quantity":1,"unit":"kg"}])
     def test_stable_tie_sort(self):
