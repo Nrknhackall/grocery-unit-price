@@ -16,3 +16,5 @@ py -3.12 -m unittest discover -s tests -v
 ```
 
 Prices and quantities must be finite positive numbers. Products from different dimensions cannot be ranked together. Results sort by unrounded unit price and display four decimals.
+
+To keep JSON output bounded, each price and quantity supports up to 1000 significant digits and a decimal magnitude from `1e-1000` through values below `1e1001`. Inputs whose price-to-quantity ratio cannot be represented at the tool's display precision return an error.
